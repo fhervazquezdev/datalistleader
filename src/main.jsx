@@ -45,9 +45,8 @@ function Link({ to, children, className = '', onClick }) {
 }
 
 function Logo({ light = false }) {
-  return <Link to="/" className={`brand ${light ? 'brand--light' : ''}`}>
-    <span className="brand-mark"><span></span><span></span><span></span></span>
-    <span>data<span>list</span>leader</span>
+  return <Link to="/" className={`brand ${light ? 'brand--light' : ''}`} aria-label="Data List Leader home">
+    <img className="brand-image" src="/media/Data-List-Leader-Logo-e1457243930882.png" alt="Data List Leader" />
   </Link>
 }
 
