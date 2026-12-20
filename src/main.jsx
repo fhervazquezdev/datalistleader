@@ -75,6 +75,46 @@ function go(path) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+function useSectionReveal(route) {
+  useEffect(() => {
+    const main = document.querySelector('main')
+    if (!main || !('IntersectionObserver' in window)) return undefined
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
+
+    const observeSection = (section) => {
+      if (section.dataset.revealReady) return
+      section.dataset.revealReady = 'true'
+      section.classList.add('section-reveal')
+      observer.observe(section)
+    }
+
+    const scan = (node) => {
+      if (!(node instanceof Element)) return
+      if (node.matches('section')) observeSection(node)
+      node.querySelectorAll?.('section').forEach(observeSection)
+    }
+
+    scan(main)
+    const mutations = new MutationObserver((records) => records.forEach((record) => {
+      record.addedNodes.forEach(scan)
+    }))
+    mutations.observe(main, { childList: true, subtree: true })
+
+    return () => {
+      mutations.disconnect()
+      observer.disconnect()
+    }
+  }, [route])
+}
+
 function Link({ to, children, className = '', onClick }) {
   return <a href={to} className={className} onClick={(event) => {
     if (to.startsWith('/')) { event.preventDefault(); go(to) }
@@ -288,10 +328,11 @@ function AboutPage() {
 function App() {
   const [route, setRoute] = useState(() => window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`)
   useEffect(() => { const sync = () => setRoute(window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`); window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync) }, [])
+  useSectionReveal(route)
   const page = pageByPath[route] || pageByPath['/']
   const category = categoryByPath[route]
   const view = useMemo(() => route === '/' ? <HomePage /> : category ? <CategoryPage category={category} page={page} /> : page.path.startsWith('/real-estate-leads/') ? <RealEstateDetailPage page={page} /> : page.slug === 'about' ? <AboutPage /> : page.slug === 'contact' ? <ContactPage /> : <StandardPage page={page} />, [route, page, category])
-  return <><Meta page={page} route={route} /><Header route={route} /><main>{view}</main><Footer /></>
+  return <><Meta page={page} route={route} /><Header route={route} /><main key={route} className="page-transition">{view}</main><Footer /></>
 }
 
 createRoot(document.getElementById('root')).render(<App />)
