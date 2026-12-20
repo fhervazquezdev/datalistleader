@@ -111,11 +111,17 @@ function CategoryPage({ category, page }) {
   return <><section className={`page-hero page-hero--${category.accent}`}><div className="shell"><span className="eyebrow"><Icon size={15} /> Targeted {category.label.toLowerCase()} data</span><h1>{page.title}</h1><p>{page.description}</p><Link to="/contact/" className="button">Get a free quote <ArrowRight size={18} /></Link></div></section><section className="section shell"><div className="section-heading section-heading--left"><span className="eyebrow eyebrow--dark">Explore options</span><h2>Find the right {category.label.toLowerCase()} audience.</h2></div><div className="product-grid">{category.items.map((slug) => { const item = pageBySlug[slug]; return <Link to={item.path} key={slug} className="product-card"><span>Data List Leader</span><h3>{item.title}</h3><p>{item.description}</p><div>View list details <ArrowRight size={16} /></div></Link> })}</div></section><MigratedContent page={page} compact /></>
 }
 
+function QuotePanel({ page }) {
+  return <aside className="quote-panel"><span className="eyebrow"><Sparkles size={14} /> Free list consultation</span><h2>Start with the audience you need.</h2><p>Tell us about your next campaign. We’ll help you identify the right filters for {page.title.toLowerCase()}.</p><div className="quote-points"><span><Check size={16} /> Custom filters</span><span><Check size={16} /> Fresh data</span><span><Check size={16} /> Fast quote</span></div><Link to="/contact/" className="button">Request a free quote <ArrowRight size={17} /></Link><a className="quote-phone" href="tel:+18775003282"><Phone size={16} /> (877) 500-3282</a></aside>
+}
+
 function MigratedContent({ page, compact = false }) {
   const [markup, setMarkup] = useState('')
   useEffect(() => { let active = true; fetch(`/content/${page.id}.html`).then((response) => response.text()).then((text) => { if (active) setMarkup(text) }).catch(() => { if (active) setMarkup('<p>Page content is currently unavailable.</p>') }); return () => { active = false } }, [page.id])
   if (!markup) return <div className={`content-loading ${compact ? 'content-loading--compact' : ''}`}><span></span><span></span><span></span></div>
-  return <section className={`migrated ${compact ? 'migrated--compact' : ''}`}><div className="shell"><div className="legacy-content" dangerouslySetInnerHTML={{ __html: markup }} /></div></section>
+  const showQuote = !compact && page.path.includes('leads')
+  const isUtility = ['privacy-policy', 'terms-and-conditions', 'sitemap', 'blog'].includes(page.slug)
+  return <section className={`migrated ${compact ? 'migrated--compact' : ''}`}><div className="shell content-frame"><div className={`content-rail ${showQuote ? 'content-rail--with-aside' : ''} ${isUtility ? 'content-rail--utility' : ''}`}><article className="legacy-content"><div className="content-context"><span>{isUtility ? 'Information' : 'Audience details'}</span><p>{isUtility ? page.title : `Explore the filters, coverage, and data details available for ${page.title}.`}</p></div><div dangerouslySetInnerHTML={{ __html: markup }} /></article>{showQuote && <QuotePanel page={page} />}</div></div></section>
 }
 
 function StandardPage({ page }) {
