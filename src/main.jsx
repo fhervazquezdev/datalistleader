@@ -168,12 +168,63 @@ function StandardPage({ page }) {
   return <><section className="page-hero"><div className="shell"><span className="eyebrow"><Sparkles size={15} /> Data List Leader</span><h1>{page.title}</h1><p>{page.description || 'Highly targeted lists and leads, built around your campaign goals.'}</p><Link to="/contact/" className="button">Request a free quote <ArrowRight size={18} /></Link></div></section><MigratedContent page={page} /></>
 }
 
+function AboutPage() {
+  const principles = [
+    ['Quality data', 'We are committed to providing the highest level of quality data in the industry. Our data is authenticated using multiple 3rd party validation services to increase the accuracy of contact information. This ensures clients can maximize their return on investment.'],
+    ['Amazing service', 'From start to finish, we strive to provide the best customer service possible. It’s important to us that we are available and responsive to all requests and questions. Our knowledgeable and friendly staff are available to assist whenever needed.'],
+    ['Free resources', 'So you’ve got your data…now what? At Data List Leader, we are happy to provide you with contact information for additional direct marketing resources…for free! These resources can assist you with auto-dialing, emailing, printing, and mailing services.'],
+    ['True partners', 'We understand that for our company to be successful, our clients need to be successful using our data. For that reason, we think of ourselves as business partners; eager to provide highly targeted data to help you reach your target audience!'],
+  ]
+  const steps = [
+    'Clients contact us to discuss their data needs and the type of individuals or businesses they are interested in reaching.',
+    'Once we understand your audience, we identify the data that would be most appropriate to achieve your marketing goals.',
+    'We send over the data lists containing complete contact information of individuals or businesses that fit your audience requirements.',
+    'Our business relationship continues long after receiving your list. We will be here throughout every step of your marketing campaign.',
+  ]
+  return <>
+    <section className="about-hero">
+      <div className="about-hero-lines" aria-hidden="true"></div>
+      <div className="shell about-hero-grid">
+        <div className="about-hero-copy">
+          <span className="eyebrow"><Sparkles size={14} /> About Data List Leader</span>
+          <h1>Data that works harder for <em>your</em> business.</h1>
+          <p>We combine thoughtful targeting with attentive service to help you reach the people and businesses that matter to your next campaign.</p>
+          <div className="about-hero-actions"><Link to="/contact/" className="button">Start a conversation <ArrowRight size={18} /></Link><a href="tel:+18775003282" className="about-phone-link"><Phone size={16} /> (877) 500-3282</a></div>
+        </div>
+        <div className="about-hero-visual">
+          <img src="/media/bg-services-01.jpg" alt="Team collaborating around marketing data" />
+          <div className="about-visual-caption"><span>Built with intention</span><strong>Targeting + service</strong></div>
+          <div className="about-visual-chip"><ShieldCheck size={20} /><span>Quality-led<br />data partner</span></div>
+        </div>
+      </div>
+    </section>
+    <section className="about-intro shell">
+      <div className="about-intro-label"><span>01</span><p>Who we are</p></div>
+      <div className="about-intro-copy"><h2>Your campaign deserves more than a list.</h2><p>We take pride in truly partnering with our clients to understand their business goals and deliver leads that perfectly align with each unique business offering. It’s our promise that we will provide the highest quality leads available to the industry at affordable prices to maximize your return on investment.</p></div>
+      <div className="about-intro-note"><Check size={19} /><p>Our clients’ success is the measure of our own.</p></div>
+    </section>
+    <section className="about-principles">
+      <div className="shell">
+        <div className="about-section-heading"><span className="eyebrow eyebrow--dark">What guides us</span><h2>The details matter. So does the relationship.</h2><p>We have committed ourselves to providing the highest level of customer service and support in the industry—because useful data is only the beginning.</p></div>
+        <div className="about-principle-grid">{principles.map(([title, copy], index) => <article className="about-principle" key={title}><span className="about-principle-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+      </div>
+    </section>
+    <section className="about-work">
+      <div className="shell about-work-grid">
+        <div className="about-work-intro"><span className="eyebrow">How we work</span><h2>A clearer route from idea to audience.</h2><p>Our process is collaborative and built to keep your campaign moving.</p><img src="/media/bg-services-02.jpg" alt="Marketing team planning an audience strategy" /></div>
+        <ol className="about-steps">{steps.map((copy, index) => <li key={copy}><span>{String(index + 1).padStart(2, '0')}</span><p>{copy}</p></li>)}</ol>
+      </div>
+    </section>
+    <section className="about-closing"><div className="about-closing-orb" aria-hidden="true"></div><div className="shell about-closing-inner"><div><span className="eyebrow">A partner beyond delivery</span><h2>Let’s make your next outreach count.</h2><p>It’s not enough for us to offer highly targeted, quality leads at affordable prices. We’re here throughout every step of your marketing campaign.</p></div><div className="about-closing-actions"><Link to="/contact/" className="button button--light">Get a free quote <ArrowRight size={18} /></Link><a href="mailto:info@datalistleader.com">info@datalistleader.com <ArrowRight size={15} /></a></div></div></section>
+  </>
+}
+
 function App() {
   const [route, setRoute] = useState(() => window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`)
   useEffect(() => { const sync = () => setRoute(window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`); window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync) }, [])
   const page = pageByPath[route] || pageByPath['/']
   const category = categoryByPath[route]
-  const view = useMemo(() => route === '/' ? <HomePage /> : category ? <CategoryPage category={category} page={page} /> : <StandardPage page={page} />, [route, page, category])
+  const view = useMemo(() => route === '/' ? <HomePage /> : category ? <CategoryPage category={category} page={page} /> : page.slug === 'about' ? <AboutPage /> : <StandardPage page={page} />, [route, page, category])
   return <><Meta page={page} route={route} /><Header route={route} /><main>{view}</main><Footer /></>
 }
 
