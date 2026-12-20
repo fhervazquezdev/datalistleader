@@ -115,13 +115,53 @@ function QuotePanel({ page }) {
   return <aside className="quote-panel"><span className="eyebrow"><Sparkles size={14} /> Free list consultation</span><h2>Start with the audience you need.</h2><p>Tell us about your next campaign. We’ll help you identify the right filters for {page.title.toLowerCase()}.</p><div className="quote-points"><span><Check size={16} /> Custom filters</span><span><Check size={16} /> Fresh data</span><span><Check size={16} /> Fast quote</span></div><Link to="/contact/" className="button">Request a free quote <ArrowRight size={17} /></Link><a className="quote-phone" href="tel:+18775003282"><Phone size={16} /> (877) 500-3282</a></aside>
 }
 
+function parseMigratedContent(markup, page) {
+  if (!markup || typeof document === 'undefined') return []
+  const source = document.createElement('div')
+  source.innerHTML = markup
+  const sections = []
+  let section = { title: page.title, paragraphs: [], items: [], images: [] }
+  const push = () => {
+    if (section.paragraphs.length || section.items.length || section.images.length) sections.push(section)
+  }
+  for (const node of source.querySelectorAll('h2, h3, h4, h5, p, li, img')) {
+    const text = node.textContent.replace(/\s+/g, ' ').trim()
+    if (/^H[2-5]$/.test(node.tagName) && text) {
+      push()
+      section = { title: text, paragraphs: [], items: [], images: [] }
+      continue
+    }
+    if (node.tagName === 'IMG' && node.getAttribute('src')) {
+      section.images.push({ src: node.getAttribute('src'), alt: node.getAttribute('alt') || section.title })
+      continue
+    }
+    if (!text || (node.tagName === 'P' && node.closest('li'))) continue
+    const isList = node.tagName === 'LI' || /filter|types of|available ailments|common demographics/i.test(section.title)
+    if (isList) section.items.push(text)
+    else if (node.tagName === 'P') section.paragraphs.push(text)
+  }
+  push()
+  return sections
+}
+
+function ContentBlocks({ markup, page }) {
+  const sections = useMemo(() => parseMigratedContent(markup, page), [markup, page])
+  return <div className="inner-page-content">{sections.map((section, index) => {
+    const isFilter = /filter|types of|available ailments|common demographics/i.test(section.title)
+    return <section className={`content-block ${isFilter ? 'content-block--filters' : ''} ${section.images.length ? 'content-block--with-image' : ''}`} key={`${section.title}-${index}`}>
+      {section.images.map((image, imageIndex) => <figure className="content-image" key={`${image.src}-${imageIndex}`}><img src={image.src} alt={image.alt} /></figure>)}
+      <div className="content-block-copy"><span className="content-index">{String(index + 1).padStart(2, '0')}</span><h2>{section.title}</h2>{section.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}{section.items.length > 0 && <ul className={isFilter ? 'filter-list' : 'content-list'}>{section.items.map((item, itemIndex) => <li key={itemIndex}><Check size={16} /> {item}</li>)}</ul>}</div>
+    </section>
+  })}</div>
+}
+
 function MigratedContent({ page, compact = false }) {
   const [markup, setMarkup] = useState('')
   useEffect(() => { let active = true; fetch(`/content/${page.id}.html`).then((response) => response.text()).then((text) => { if (active) setMarkup(text) }).catch(() => { if (active) setMarkup('<p>Page content is currently unavailable.</p>') }); return () => { active = false } }, [page.id])
   if (!markup) return <div className={`content-loading ${compact ? 'content-loading--compact' : ''}`}><span></span><span></span><span></span></div>
   const showQuote = !compact && page.path.includes('leads')
   const isUtility = ['privacy-policy', 'terms-and-conditions', 'sitemap', 'blog'].includes(page.slug)
-  return <section className={`migrated ${compact ? 'migrated--compact' : ''}`}><div className="shell content-frame"><div className={`content-rail ${showQuote ? 'content-rail--with-aside' : ''} ${isUtility ? 'content-rail--utility' : ''}`}><article className="legacy-content"><div className="content-context"><span>{isUtility ? 'Information' : 'Audience details'}</span><p>{isUtility ? page.title : `Explore the filters, coverage, and data details available for ${page.title}.`}</p></div><div dangerouslySetInnerHTML={{ __html: markup }} /></article>{showQuote && <QuotePanel page={page} />}</div></div></section>
+  return <section className={`migrated ${compact ? 'migrated--compact' : ''}`}><div className="shell content-frame"><div className={`content-rail ${showQuote ? 'content-rail--with-aside' : ''} ${isUtility ? 'content-rail--utility' : ''}`}><article className="legacy-content"><div className="content-context"><span>{isUtility ? 'Information' : 'Audience details'}</span><p>{isUtility ? page.title : `Explore the filters, coverage, and data details available for ${page.title}.`}</p></div><ContentBlocks markup={markup} page={page} /></article>{showQuote && <QuotePanel page={page} />}</div></div></section>
 }
 
 function StandardPage({ page }) {
