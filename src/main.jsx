@@ -30,6 +30,12 @@ const groups = [
 const pageBySlug = Object.fromEntries(pages.map((page) => [page.slug, page]))
 const pageByPath = Object.fromEntries(pages.map((page) => [page.path, page]))
 const categoryByPath = Object.fromEntries(groups.map((group) => [group.path, group]))
+const serviceDetails = {
+  'Real Estate': { image: '/media/residential-background-2.png', focus: 'Properties, borrowers, and opportunities', extras: ['Real Estate Investors', 'Renters', 'Reverse Mortgages', 'VA and FHA Loans', 'Vacant Property', 'Late Mortgage'] },
+  Business: { image: '/media/Business-Leads-Data-List-Leader.png', focus: 'Decision-makers, companies, and growth signals', extras: ['Companies by SIC and NAICS Codes', 'Manufacturing Businesses', 'Minority / Gender Owned', 'New Businesses', 'Non-Profit Organizations / Charity', 'Public or Privately Owned'] },
+  Consumer: { image: '/media/bg-services-01.jpg', focus: 'Households, lifestyles, and consumer signals', extras: ['Active Investors', 'Affluent Households', 'Automotive Owners', 'Credit Card Holders', 'Donors to Charities', 'Home Improvement'] },
+  Debt: { image: '/media/bg-services-02.jpg', focus: 'Debt types, financial situations, and timing', extras: ['Payday Loans', 'Personal Loan Debt', 'Small Business Loans', 'State Tax Lien Debt', 'Automotive Debt', 'Consumer Debt'] },
+}
 
 function go(path) {
   window.history.pushState({}, '', path)
@@ -108,7 +114,21 @@ function HomePage() {
 
 function CategoryPage({ category, page }) {
   const Icon = category.icon
-  return <><section className={`page-hero page-hero--${category.accent}`}><div className="shell"><span className="eyebrow"><Icon size={15} /> Targeted {category.label.toLowerCase()} data</span><h1>{page.title}</h1><p>{page.description}</p><Link to="/contact/" className="button">Get a free quote <ArrowRight size={18} /></Link></div></section><section className="section shell"><div className="section-heading section-heading--left"><span className="eyebrow eyebrow--dark">Explore options</span><h2>Find the right {category.label.toLowerCase()} audience.</h2></div><div className="product-grid">{category.items.map((slug) => { const item = pageBySlug[slug]; return <Link to={item.path} key={slug} className="product-card"><span>Data List Leader</span><h3>{item.title}</h3><p>{item.description}</p><div>View list details <ArrowRight size={16} /></div></Link> })}</div></section><MigratedContent page={page} compact /></>
+  const detail = serviceDetails[category.label]
+  return <>
+    <section className={`service-hero service-hero--${category.accent}`}>
+      <div className="service-hero-shape" aria-hidden="true"></div>
+      <div className="shell service-hero-grid"><div className="service-hero-copy"><span className="eyebrow"><Icon size={15} /> {detail.focus}</span><h1>{page.title} built around your next move.</h1><p>{page.description}</p><div className="service-hero-actions"><Link to="/contact/" className="button">Get a free quote <ArrowRight size={18} /></Link><a href="tel:+18775003282"><Phone size={16} /> (877) 500-3282</a></div><div className="service-proof"><span><ShieldCheck size={16} /> Verified contact data</span><span><MapPin size={16} /> Market-level targeting</span></div></div><div className="service-hero-image"><img src={detail.image} alt={`${category.label} data and list targeting`} /><div><Icon size={28} /><span>Precision audiences</span></div></div></div>
+    </section>
+    <section className="service-intro"><div className="shell service-intro-grid"><div><span className="eyebrow eyebrow--dark">A better starting point</span><h2>Find the right audience. Then make it yours.</h2></div><p>Every list begins with your campaign goals. Choose a market, layer the attributes that matter, and receive complete contact information for the people or businesses you need to reach.</p><div className="service-intro-points"><span><Check size={17} /> Location and geography</span><span><Check size={17} /> Custom audience filters</span><span><Check size={17} /> Mail and phone data</span></div></div></section>
+    <section className="service-products"><div className="shell"><div className="service-section-head"><div><span className="eyebrow eyebrow--dark">Explore the options</span><h2>{category.label} lists for focused outreach.</h2></div><p>Select a list to explore its available filters, or contact us to build a custom audience.</p></div><div className="service-product-grid">{category.items.map((slug, index) => { const item = pageBySlug[slug]; return <Link to={item.path} key={slug} className="service-product-card"><span>{String(index + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p>{item.description}</p><div>Explore list <ArrowRight size={16} /></div></Link> })}</div></div></section>
+    <section className="service-options"><div className="shell service-options-grid"><div><span className="eyebrow">More ways to target</span><h2>Need something more specific?</h2><p>Not every campaign fits into a preset. Tell us who you want to reach and we’ll help identify the data most appropriate for your marketing goals.</p><Link to="/contact/" className="text-link">Talk with a list specialist <ArrowRight size={17} /></Link></div><div className="service-option-list">{detail.extras.map((item) => <span key={item}><Check size={15} /> {item}</span>)}</div></div></section>
+    <section className={`service-closing service-closing--${category.accent}`}><div className="shell"><div><span className="eyebrow">Made for your campaign</span><h2>Ready to define your audience?</h2><p>Get a free consultation and a fast quote for the list that fits your goals.</p></div><Link to="/contact/" className="button button--light">Request a free quote <ArrowRight size={18} /></Link></div></section>
+  </>
+}
+
+function ContactPage() {
+  return <><section className="contact-hero"><div className="shell contact-hero-grid"><div><span className="eyebrow"><Mail size={14} /> Contact Data List Leader</span><h1>Let’s talk about the audience you need to reach.</h1><p>Ready for a quote? Our team can help you shape a targeted list for your next marketing campaign.</p></div><div className="contact-hero-card"><span>Start here</span><a href="tel:+18775003282"><Phone size={19} />(877) 500-DATA</a><a href="mailto:info@datalistleader.com"><Mail size={18} />info@datalistleader.com</a></div></div></section><section className="contact-main"><div className="shell contact-grid"><div className="contact-callout"><span className="eyebrow eyebrow--dark">Free list consultation</span><h2>Tell us about your next campaign.</h2><p>Share the audience, market, or offer you have in mind. We’ll help you identify the right data and provide a free quote.</p><a className="button" href="mailto:info@datalistleader.com?subject=Free%20Data%20List%20Quote">Email for a free quote <ArrowRight size={18} /></a><p className="contact-small">Prefer to talk it through? Call us toll-free.</p></div><div className="contact-details"><article><span className="contact-detail-icon"><Phone size={19} /></span><h3>Call us</h3><p>Toll-Free: <a href="tel:+18775003282">1 (877) 500-DATA (3282)</a><br />Fax: <a href="tel:+18776950217">1-877-695-0217</a></p><div className="contact-extensions"><span>Ziggy · #106</span><span>Haley · #107</span><span>Jeff · #108</span><span>Devin · #109</span></div></article><article><span className="contact-detail-icon"><Mail size={19} /></span><h3>Operating hours</h3><p><strong>Monday–Friday</strong><br />9 am – 6 pm PST</p><p><strong>Saturday–Sunday</strong><br />By appointment</p></article></div></div></section><section className="contact-bottom"><div className="shell"><span className="eyebrow">Here when you need us</span><h2>A focused list starts with a simple conversation.</h2><a href="tel:+18775003282">Call (877) 500-3282 <ArrowRight size={18} /></a></div></section></>
 }
 
 function QuotePanel({ page }) {
@@ -224,7 +244,7 @@ function App() {
   useEffect(() => { const sync = () => setRoute(window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`); window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync) }, [])
   const page = pageByPath[route] || pageByPath['/']
   const category = categoryByPath[route]
-  const view = useMemo(() => route === '/' ? <HomePage /> : category ? <CategoryPage category={category} page={page} /> : page.slug === 'about' ? <AboutPage /> : <StandardPage page={page} />, [route, page, category])
+  const view = useMemo(() => route === '/' ? <HomePage /> : category ? <CategoryPage category={category} page={page} /> : page.slug === 'about' ? <AboutPage /> : page.slug === 'contact' ? <ContactPage /> : <StandardPage page={page} />, [route, page, category])
   return <><Meta page={page} route={route} /><Header route={route} /><main>{view}</main><Footer /></>
 }
 
